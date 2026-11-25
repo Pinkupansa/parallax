@@ -1,6 +1,6 @@
 # Parallax
 
-A high-altitude overview of a research project, for a human and their AI agents: a YAML registry of research leads (`leads.yaml`), an inbox of raw ideas (`INBOX.md`), an append-only journal, and a local web interface to see and edit all of it.
+A high-altitude overview of research projects, for a human and their AI agents: a YAML registry of research leads (`leads.yaml`), an inbox of raw ideas (`INBOX.md`), an append-only journal, and a local web interface to see and edit all of it, across several projects.
 
 Two points of view — the human's and the agents' — give depth.
 
@@ -9,6 +9,8 @@ python3 -m pip install --user pyyaml
 python3 parallax.py serve example/leads.yaml   # opens Parallax in the browser, editable
 python3 parallax.py check example/leads.yaml   # validate (--git: guardrails against the last commit)
 python3 parallax.py build example/leads.yaml   # self-contained, read-only HTML snapshot
+python3 parallax.py add ~/research/my-project  # add a project to your list…
+python3 parallax.py serve --all                # …and open every project of the list
 ```
 
 Python ≥ 3.8 and PyYAML. No other dependency: the interface is a single HTML file (MathJax from a CDN, optional).
@@ -22,6 +24,14 @@ Parallax has three levels.
 2. **Repository structure (maintained by the agents).** The state of the research is kept in plain files: `leads.yaml` lists the research leads (status, next step, stopping criterion, documents, tasks, and optional priority ratings); `INBOX.md` collects untriaged ideas; the journal records what was established or decided. `parallax.py check` validates the registry and, with `--git`, rejects deleted leads or modified journal entries.
 
 3. **Visualization (`parallax.py serve`).** A local web interface displays the registry: the leads to work on now, a tree of themes, tasks by lead and by person, the inbox and the journal, and an optional priority matrix. Documents linked to a lead open in a Markdown/LaTeX reader at the referenced section. The registry can be edited from the interface; projects can add their own views as JavaScript extensions.
+
+## Several projects
+
+`parallax.py add <folder>` puts a project in your list (`~/.parallax/projects.yaml`); `parallax.py serve --all` opens them together. The home page shows one card per project: its question, its stage (active, paused, finished), where it stands, its leads by status, what waits for you, and its last journal entries. A menu in each project switches to another one. Pages refresh by themselves when an agent or an editor changes the files.
+
+An existing project with its own notes and logs is first mapped into a registry by an agent: the `import` ritual of `SKILL.md` gives every project the same structure (themes are directions, leads are research questions, established facts carry the kind of evidence behind them, dead ends are stopped leads, the journal is rebuilt from dated sources only).
+
+**Evidence.** With `evidence: true` in the project, every established fact starts with a label: `[proof]`, `[proof, AI-checked]`, `[proof, unchecked]`, `[computer check]`, `[numerical]` or `[literature]`.
 
 ## Views
 - **Overview**: key figures, "Do now" (pinned leads, then active leads: by priority if they are rated, otherwise the most recently updated), progress by theme, recent activity, extension sections.
@@ -76,6 +86,7 @@ Registries written with the French schema of Parallax 2 (`projet`, `pistes`, `st
 - `parallax.py`: validation, rendering, local server.
 - `template.html`: the interface (CSS + JS), data injected at render time.
 - `init.html`: the "New project" page, shown when there is no registry yet.
+- `home.html`: the home page listing every project.
 - `vendor/js-yaml.min.js`: YAML in the browser (js-yaml 4.1.0, MIT licence).
 - `vendor/marked.min.js`: Markdown rendering for the reader (marked 12.0.2, MIT licence).
 - `vendor/fonts/`: Mona Sans, the interface font, embedded in every page (latin subset, SIL Open Font License 1.1).

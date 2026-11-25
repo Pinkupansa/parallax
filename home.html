@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Projects — Parallax</title>
+<script>
+try{const t=localStorage.getItem("parallax.theme");if(t=="light"||t=="dark")document.documentElement.dataset.theme=t;}catch(e){}
+window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},svg:{fontCache:'local',matchFontHeight:true,scale:1,minScale:.8},startup:{typeset:false}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<style>
+/*__FONTS__*/
+:root{
+  --bg:#FCFCFB;--card:#FFFFFF;--elev:#FFFFFF;--paper:#FFFFFF;--fill:#ECECE9;--fill2:#F6F6F4;--line:#E4E4E0;--line2:#CDCDC8;
+  --label:#1D1E21;--label2:#585B61;--label3:#8C8F95;--sep:#ECECE8;--acc:#2E3A59;--acc-t:rgba(46,58,89,.07);
+  --blue:#2F4F8F;--blue-t:rgba(47,79,143,.08);--green:#4E7A3A;--orange:#8C5A8F;--red:#A8432E;--gray:#8C8F95;--wash:11%;
+  --relief:0 1px 0 rgba(255,255,255,.9) inset,2px 3px 0 rgba(46,58,89,.08),0 1px 2px rgba(29,30,33,.05);
+  --shadow-pop:0 0 0 1px rgba(29,30,33,.07),0 12px 32px rgba(29,30,33,.14);
+  --font:"Mona Sans",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#101113;--card:#17181B;--elev:#1C1D21;--paper:#1C1D21;--fill:#28292E;--fill2:#1A1B1F;--line:#2A2B30;--line2:#3D3F45;
+  --label:#E8E9EB;--label2:#A2A5AB;--label3:#73767D;--sep:#232429;--acc:#B4C2E6;--acc-t:rgba(180,194,230,.09);
+  --blue:#8FA8DC;--blue-t:rgba(143,168,220,.12);--green:#8DB877;--orange:#C59AC6;--red:#E08A72;--gray:#73767D;--wash:7%;
+  --relief:0 0 0 1px rgba(255,255,255,.02) inset,2px 3px 0 rgba(0,0,0,.6);--shadow-pop:0 0 0 1px rgba(255,255,255,.06),0 12px 36px rgba(0,0,0,.7);
+}
+:root[data-theme="light"]{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#101113;--card:#17181B;--elev:#1C1D21;--paper:#1C1D21;--fill:#28292E;--fill2:#1A1B1F;--line:#2A2B30;--line2:#3D3F45;
+  --label:#E8E9EB;--label2:#A2A5AB;--label3:#73767D;--sep:#232429;--acc:#B4C2E6;--acc-t:rgba(180,194,230,.09);
+  --blue:#8FA8DC;--blue-t:rgba(143,168,220,.12);--green:#8DB877;--orange:#C59AC6;--red:#E08A72;--gray:#73767D;--wash:7%;
+  --relief:0 0 0 1px rgba(255,255,255,.02) inset,2px 3px 0 rgba(0,0,0,.6);--shadow-pop:0 0 0 1px rgba(255,255,255,.06),0 12px 36px rgba(0,0,0,.7);
+}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--label);font:14.5px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:1px;border-radius:5px}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 36px 64px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.mk{width:26px;height:26px;border-radius:5px;background:var(--acc);display:grid;place-items:center;box-shadow:1px 2px 0 rgba(46,58,89,.18)}
+.mk svg{width:17px;height:17px}.mk .l{fill:none;stroke:var(--bg);stroke-width:1.7;stroke-linejoin:round}.mk circle{fill:var(--bg)}
+.top b{font-size:14px;font-weight:700;color:var(--label2)}
+.ico{margin-left:auto;width:26px;height:26px;border-radius:6px;border:1px solid transparent;background:none;display:grid;place-items:center;color:var(--label2);cursor:pointer}
+.ico:hover{border-color:var(--line);background:var(--fill2)}
+h1{font-size:24px;font-weight:700;margin:0}
+.sub{color:var(--label2);margin:4px 0 26px;font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:22px 24px;align-items:start}
+.pc{background:linear-gradient(12deg,color-mix(in srgb,var(--c,var(--acc)) var(--wash),var(--paper)) 0%,var(--paper) 55%);border:1px solid var(--line2);border-radius:6px;box-shadow:var(--relief);padding:18px 22px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pc .hd{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--label3)}
+.pc .hd .sp{flex:1}
+.stage{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;border:1px solid var(--line2);color:var(--label2);white-space:nowrap}
+.stage.active{color:var(--blue);border-color:var(--blue);background:var(--blue-t)}
+.stage.finished{color:var(--green);border-color:color-mix(in srgb,var(--green) 60%,var(--line2))}
+.stage.bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,var(--line2))}
+.pc h2{margin:0;font-size:19px;line-height:1.3;font-weight:700}
+.pc h2 a{color:inherit}
+.pc .q{font-size:14px;line-height:1.55;color:var(--label)}
+.pc .fr{font-size:13px;line-height:1.55;color:var(--label2)}
+.pc .fr b{color:var(--acc)}
+.pc .q,.pc .fr{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.pc .q{-webkit-line-clamp:4}.pc .fr{-webkit-line-clamp:4}
+.bar{display:flex;height:7px;border-radius:2px;overflow:hidden;background:var(--fill)}
+.bar span{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--label2);margin-top:6px}
+.leg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.figs{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fig{flex:1;padding:8px 14px 9px;border-left:1px solid var(--line);min-width:0}
+.fig:first-child{border-left:0;padding-left:2px}
+.fig .k{font-size:12px;color:var(--label3);white-space:nowrap}
+.fig .n{font-size:23px;line-height:1.15;font-weight:600}
+.fig.zero .n{color:var(--label3)}
+.fig.hot .n{color:var(--acc)}
+.fig .s{font-size:12px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec{font-size:13px;line-height:1.5;color:var(--label2);display:grid;gap:6px}
+.rec .e{display:grid;grid-template-columns:78px 1fr;gap:10px}
+.rec .d{color:var(--label3);font-size:12px;font-variant-numeric:tabular-nums;padding-top:1px}
+.rec .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rec .tag{font-size:12px;font-weight:700;color:var(--label3);margin-right:6px}
+.run{font-size:12.5px;color:var(--label2);display:flex;gap:8px;align-items:baseline;min-width:0}
+.run .last{font:11.5px/1.5 var(--mono);color:var(--label3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,var(--gray));flex:none}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.act{display:flex;gap:8px;align-items:center;margin-top:2px}
+.act .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--elev);color:var(--label);cursor:pointer;font-size:13px;white-space:nowrap;text-decoration:none!important}
+.btn:hover{border-color:var(--label3)}
+.btn.pri{border-color:var(--acc);color:var(--acc);font-weight:600}.btn.pri:hover{background:var(--acc-t)}
+.btn.bad{border-color:color-mix(in srgb,var(--red) 55%,var(--line2));color:var(--red)}
+.btn.txt{border:0;background:none;color:var(--label3);padding:0 2px;font-size:12px}
+.btn.txt:hover{color:var(--red)}
+.btn[disabled]{opacity:.45;cursor:default}
+.msg{font-size:13px;color:var(--label2)}
+code{font-family:var(--mono);font-size:.92em;background:var(--fill2);border:1px solid var(--sep);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+.add{margin-top:34px;max-width:720px}
+.add h3{font-size:13px;font-weight:700;margin:0 0 8px;color:var(--label2)}
+.add form{display:flex;gap:8px}
+.add input{flex:1;height:30px;border:1px solid var(--line2);border-radius:6px;background:var(--card);padding:0 10px;outline:none;font-size:13px}
+.add input:focus{box-shadow:0 0 0 3px var(--acc-t)}
+.add p{font-size:12.5px;color:var(--label3);margin:8px 0 0}
+.empty{color:var(--label2);padding:18px 0}
+dialog{width:min(600px,94vw);background:var(--elev);color:var(--label);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-pop);padding:18px 20px}
+dialog::backdrop{background:rgba(20,22,26,.35)}
+dialog h3{margin:0 0 6px;font-size:15.5px}
+dialog p{margin:0 0 10px;font-size:13px;color:var(--label2);line-height:1.55}
+dialog textarea{width:100%;min-height:80px;border:1px solid var(--line2);border-radius:6px;padding:7px 10px;background:var(--card);outline:none;margin-bottom:12px;resize:vertical}
+dialog .foot{display:flex;gap:8px;justify-content:flex-end}
+dialog pre{font:11.5px/1.4 var(--mono);background:var(--fill2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;margin:0 0 12px}
+@media (max-width:760px){.wrap{padding:16px 16px 48px}.grid{grid-template-columns:minmax(0,1fr)}.fig{padding:8px 8px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="l" d="M5 18.5L12 6.5L19 18.5"/><circle cx="5" cy="18.5" r="2.3"/><circle cx="19" cy="18.5" r="2.3"/><circle cx="12" cy="6.5" r="2.6"/></svg></span><b>Parallax</b><button class="ico" id="btheme"></button></div>
+  <h1>Projects</h1>
+  <p class="sub" id="sub"></p>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="none" hidden></p>
+  <div class="add" id="add" hidden>
+    <h3>Add a project</h3>
+    <form id="fadd"><input id="path" placeholder="/path/to/the/project/folder" aria-label="Folder of the project" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Add</button></form>
+    <p id="addmsg">The folder of a research project on this computer. If it has no registry yet, Parallax offers to create one.</p>
+  </div>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+const C=/*__CONTEXT__*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const plural=(n,w)=>`${n} ${w}${n>1?"s":""}`;
+const api=(path,opt)=>fetch(path,Object.assign({cache:"no-store"},opt||{},{headers:{"X-Parallax-Token":C.token,"Content-Type":"application/json"}}));
+const IC={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+  moon:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',auto:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>'};
+function themeButton(){const b=$("#btheme"),cur=document.documentElement.dataset.theme||"auto",L={auto:"Theme: follows the system",light:"Theme: light",dark:"Theme: dark"};
+  b.innerHTML=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[cur==="auto"?"auto":cur==="dark"?"moon":"sun"]}</svg>`;b.title=L[cur]+" (click to change)";b.setAttribute("aria-label",L[cur]);
+  b.onclick=()=>{const nx={auto:"light",light:"dark",dark:"auto"}[cur];if(nx==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=nx;
+    try{nx==="auto"?localStorage.removeItem("parallax.theme"):localStorage.setItem("parallax.theme",nx);}catch(e){}themeButton();};}
+themeButton();
+
+const STAGE={active:"Active",paused:"Paused",finished:"Finished"};
+const days=d=>{if(!d)return "";const n=Math.round((Date.now()-new Date(d+"T12:00:00").getTime())/864e5);return n<=0?"today":n===1?"yesterday":n<60?`${n} days ago`:`${Math.round(n/30)} months ago`;};
+const mins=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000));return m<1?"just now":m<60?`${m} min ago`:`${Math.floor(m/60)} h ${m%60} min ago`;};
+const clip=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n-1)+"…":s;};
+
+function card(p){
+  const href=`/p/${encodeURIComponent(p.slug)}/`;
+  const rm=C.hub?`<button class="btn txt" data-rm="${esc(p.slug)}" title="Remove from this list; the project's files are untouched">Remove from the list</button>`:"";
+  if(p.state!=="ok"){
+    const empty=p.state==="empty";
+    return `<div class="hd"><span class="stage ${empty?"":"bad"}">${empty?"Not set up":p.state==="missing"?"Folder not found":"Unreadable"}</span><span class="sp"></span></div>
+      <h2>${esc(p.title||p.slug)}</h2><div class="msg">${esc(p.message||"")}</div><div class="msg"><code>${esc(p.folder)}</code></div>
+      <div class="act">${empty?`<a class="btn pri" href="${href}">Create the registry…</a>`:p.state==="error"?`<a class="btn" href="${href}">Open</a>`:""}<span class="sp"></span>${rm}</div>`;}
+  const S=Object.values(p.statuses||{}),tot=p.leads||1;
+  const active=S.filter(s=>s.active).reduce((a,s)=>a+s.n,0);
+  const me=p.todo_me||0;
+  const fig=(k,n,s,cls)=>`<div class="fig ${n?cls||"":"zero"}"><div class="k">${k}</div><div class="n">${n}</div><div class="s">${s}</div></div>`;
+  return `<div class="hd">${p.stage?`<span class="stage ${esc(p.stage)}">${esc(STAGE[p.stage]||p.stage)}</span>`:""}<span class="sp"></span>
+      ${p.last?`<span title="Date of the last journal entry or lead update">Last activity ${esc(p.last)} · ${days(p.last)}</span>`:""}</div>
+    <h2><a href="${href}">${esc(p.title||p.slug)}</a></h2>
+    ${p.question?`<div class="q">${esc(p.question)}</div>`:p.description?`<div class="q">${esc(p.description)}</div>`:""}
+    ${p.frontier?`<div class="fr"><b>Where it stands.</b> ${esc(p.frontier)}</div>`:""}
+    <div><div class="bar" role="img" aria-label="Leads by status">${S.map(s=>s.n?`<span style="width:${100*s.n/tot}%;background:${esc(s.color)}" title="${esc(s.label)}: ${s.n}"></span>`:"").join("")}</div>
+      <div class="leg">${S.filter(s=>s.n).map(s=>`<span><i style="background:${esc(s.color)}"></i>${s.n} ${esc(String(s.label).toLowerCase())}</span>`).join("")||"<span>No lead yet</span>"}</div></div>
+    <div class="figs">${fig("Waiting for you",me,me?plural(me,"task"):"Nothing","hot")}
+      ${fig("Active leads",active,`of ${p.leads}`)}
+      ${fig("To triage",p.inbox||0,(p.inbox||0)?"ideas in the inbox":"Inbox is empty")}</div>
+    ${(p.recent||[]).length?`<div class="rec">${p.recent.map(e=>`<div class="e"><div class="d">${esc(e.date||"")}</div><div class="t">${e.type?`<span class="tag">${esc(e.type)}</span>`:""}${esc(clip(e.text,220))}</div></div>`).join("")}</div>`:""}
+    ${p.errors?`<div class="msg" style="color:var(--red)">${plural(p.errors,"error")} in the registry: open the project to see them.</div>`:""}
+    <div class="act"><a class="btn pri" href="${href}">Open</a>
+      <span class="sp"></span>${rm}</div>`;
+}
+
+const shown={};let projects=[];
+function render(L){
+  projects=L;const g=$("#grid");const slugs=new Set(L.map(p=>p.slug));
+  [...g.children].forEach(el=>{if(!slugs.has(el.dataset.slug)){el.remove();delete shown[el.dataset.slug];}});
+  L.forEach((p,i)=>{
+    const key=JSON.stringify(p);
+    let el=g.querySelector(`[data-slug="${CSS.escape(p.slug)}"]`);
+    if(!el){el=document.createElement("section");el.className="pc";el.dataset.slug=p.slug;g.appendChild(el);}
+    if(g.children[i]!==el)g.insertBefore(el,g.children[i]||null);
+    if(shown[p.slug]===key)return;
+    shown[p.slug]=key;el.innerHTML=card(p);
+    if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([el]).catch(()=>{});
+  });
+  const me=L.reduce((a,p)=>a+(p.todo_me||0),0);
+  $("#sub").textContent=`${plural(L.length,"project")}`+(L.length?` · ${me?plural(me,"task")+" waiting for you":"nothing is waiting for you"}`:"");
+  const none=$("#none");none.hidden=L.length>0;
+  if(!L.length)none.innerHTML=C.hub?"No project in the list yet. Add the folder of a research project below, or run <code>parallax.py add &lt;folder&gt;</code>.":"No project.";
+}
+async function refresh(){try{const r=await api("/api/projects");if(!r.ok)return;const j=await r.json();render(j.projects||[]);}catch(e){}}
+
+function dialog(html){const d=$("#dlg");d.innerHTML=html;if(!d.open)d.showModal();return d;}
+document.addEventListener("click",async e=>{
+  const rm=e.target.closest("[data-rm]");
+  if(rm){const p=projects.find(x=>x.slug===rm.dataset.rm);
+    const d=dialog(`<h3>Remove "${esc(String((p&&p.title)||rm.dataset.rm).replace(/\$/g,""))}" from the list?</h3><p>Only the entry in Parallax's list is removed. The project's folder and files are not touched.</p><div id="rout"></div>
+      <div class="foot"><button class="btn" id="rcl">Cancel</button><button class="btn bad" id="rok">Remove from the list</button></div>`);
+    d.querySelector("#rcl").onclick=()=>d.close();
+    d.querySelector("#rok").onclick=async()=>{const r=await api("/api/projects/remove",{method:"POST",body:JSON.stringify({slug:rm.dataset.rm})});const j=await r.json().catch(()=>({}));
+      if(!r.ok){d.querySelector("#rout").innerHTML=`<pre>${esc(j.error||"failed")}</pre>`;return;}d.close();refresh();};}
+});
+if(C.hub){$("#add").hidden=false;
+  $("#fadd").onsubmit=async e=>{e.preventDefault();const i=$("#path"),m=$("#addmsg");if(!i.value.trim())return;
+    try{const r=await api("/api/projects",{method:"POST",body:JSON.stringify({path:i.value.trim()})});const j=await r.json().catch(()=>({}));
+      if(!r.ok){m.style.color="var(--red)";m.textContent="Could not add it: "+(j.error||("error "+r.status));return;}
+      m.style.color="";m.textContent=j.message||"Added.";i.value="";refresh();}
+    catch(err){m.style.color="var(--red)";m.textContent=String(err.message||err);}};}
+refresh();setInterval(()=>{if(!document.hidden)refresh();},4000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+(function wait(n){if(window.MathJax&&MathJax.typesetPromise){Object.keys(shown).forEach(k=>delete shown[k]);render(projects);}else if(n<75)setTimeout(()=>wait(n+1),200);})(0);
+</script>
+</body>
+</html>
