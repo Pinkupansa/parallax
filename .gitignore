@@ -3,3 +3,4 @@ __pycache__/
 parallax.html
 .*.parallax-tmp
 .DS_Store
+.claude/launch.json

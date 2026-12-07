@@ -381,6 +381,28 @@ mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
 .mjg{white-space:nowrap}
 mjx-container:not([display="true"]){margin:0 .08em}
 
+/* ---------- several projects, project header, evidence ---------- */
+.switch{padding:6px 12px 8px;display:flex;flex-direction:column;gap:6px}
+.switch:empty{display:none}
+.switch a{font-size:12.5px;color:var(--label2);padding:0 8px}
+.switch select{width:100%;height:28px;border:1px solid var(--line2);border-radius:6px;background:var(--elev);padding:0 6px;font-size:13px;text-overflow:ellipsis}
+.hdr{margin:2px 0 30px;display:grid;gap:10px;max-width:860px}
+.hdr .q{font-size:17px;line-height:1.5;font-weight:600}
+.hdr .fr{font-size:13.5px;color:var(--label2);line-height:1.6}
+.hdr .fr b{color:var(--acc)}
+.stage{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;border:1px solid var(--line2);color:var(--label2);white-space:nowrap}
+.stage.active{color:var(--blue);border-color:var(--blue);background:var(--blue-t)}
+.stage.finished{color:var(--green);border-color:color-mix(in srgb,var(--green) 60%,var(--line2))}
+.ev{display:inline-block;font-size:11px;line-height:16px;font-weight:600;padding:0 5px;border-radius:3px;border:1px solid var(--line2);color:var(--label2);margin-right:6px;white-space:nowrap;vertical-align:1px}
+.ev.proof{color:var(--green);border-color:color-mix(in srgb,var(--green) 60%,var(--line2))}
+.ev.ai{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 55%,var(--line2))}
+.ev.weak{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 55%,var(--line2))}
+.wy{display:flex;gap:10px;align-items:baseline;padding:9px 6px;border-top:1px solid var(--sep);font-size:13.5px;line-height:1.55}
+.wy:first-child{border-top:0}
+.wy .w{flex:none;width:88px;font-size:12px;font-weight:700;color:var(--label3)}
+.wy .x{min-width:0;flex:1}
+a.src{font-size:12px;color:var(--label3);margin-left:6px;white-space:nowrap}
+
 /* ---------- small screens ---------- */
 @media (max-width:1180px){
   .app,.app.insp{grid-template-columns:240px minmax(0,1fr)}
@@ -392,7 +414,7 @@ mjx-container:not([display="true"]){margin:0 .08em}
   .side{border-right:0;border-bottom:1px solid var(--line)}
   .nav{flex-direction:row;overflow-x:auto;min-width:0}
   .nav button{width:auto;flex:none}
-  .side-h,.filters,.proj{display:none}
+  .side-h,.filters,.proj,.switch{display:none}
   .sync{margin:0;border:0;padding:6px 18px 10px}.sync small{display:none}
   .tb{padding:18px 18px 12px}.view{padding:4px 18px 40px}.banner{margin:0 18px 12px}
   .tb h1{font-size:23px}.field input{width:130px}
@@ -404,6 +426,7 @@ mjx-container:not([display="true"]){margin:0 .08em}
 <div class="app" id="app">
   <aside class="side">
     <div class="brand"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="l" d="M5 18.5L12 6.5L19 18.5"/><circle cx="5" cy="18.5" r="2.3"/><circle cx="19" cy="18.5" r="2.3"/><circle cx="12" cy="6.5" r="2.6"/></svg></span><b>Parallax</b><button class="ico" id="btheme" style="margin-left:auto"></button></div>
+    <div class="switch" id="switch"></div>
     <div class="proj" id="proj"></div>
     <nav class="nav" id="nav" aria-label="Views"></nav>
     <div class="side-h">Statuses</div>
@@ -470,7 +493,7 @@ const Parallax=(function(){
     if(isLead(p)&&!state.statuses.has(p.status))return false;
     if(!state.q)return true;
     const q=state.q.toLowerCase();
-    return [p.id,p.title,p.short,p.summary,p.next,p.obstacle,(p.tags||[]).join(" "),(p.todo||[]).map(t=>t.text).join(" ")].some(x=>x&&String(x).toLowerCase().includes(q));
+    return [p.id,p.title,p.short,p.summary,p.next,p.obstacle,(p.tags||[]).join(" "),(p.aliases||[]).join(" "),(p.todo||[]).map(t=>t.text).join(" ")].some(x=>x&&String(x).toLowerCase().includes(q));
   };
   const visible=()=>D.leads.filter(p=>isLead(p)&&matches(p));
   const order=(a,b)=>prio(b)-prio(a)||(EFF[a.effort]||2)-(EFF[b.effort]||2)||String(b.updated||"").localeCompare(String(a.updated||""));
@@ -519,7 +542,14 @@ const Parallax=(function(){
   };
   const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24" ${s?`style="width:${s}px;height:${s}px"`:""} aria-hidden="true">${IC[n]||IC.dflt}</svg>`;
   const plural=(n,w)=>`${n} ${w}${n>1?"s":""}`;
-  const ctx={data:D,byId,esc,text:txt,status:st,priority:prio,chain,typeset,icon:ic,
+  /* kind of support behind an 'established' item: "[proof, AI-checked] text" */
+  const EVC={"proof":"proof","proof, AI-checked":"ai","proof, unchecked":"weak","computer check":"ai","numerical":"weak","literature":""};
+  const EVT={"proof":"A written proof that a human has checked","proof, AI-checked":"A written proof checked only by AI agents; not human-verified","proof, unchecked":"A written proof that nobody has checked yet",
+    "computer check":"Every case in the stated range was enumerated by a program","numerical":"Numerical or sampled evidence, not exhaustive","literature":"Stated in a reference that was opened and checked"};
+  const evSplit=x=>{const m=/^\[([^\]]+)\]\s*/.exec(String(x));return m&&(m[1] in EVC)?[m[1],String(x).slice(m[0].length)]:[null,String(x)];};
+  const est=x=>{const [l,t]=evSplit(x);return (l?`<span class="ev ${EVC[l]}" title="${esc(EVT[l])}">${esc(l.replace(", "," · "))}</span>`:"")+txt(t);};
+  const STAGE={active:"Active",paused:"Paused",finished:"Finished"};
+  const ctx={data:D,byId,esc,text:txt,status:st,priority:prio,chain,typeset,icon:ic,established:est,
     visibleLeads:visible,select:id=>select(id),selection:()=>state.sel};
 
   function toast(msg,color){const t=$("#toast");t.innerHTML=`<span class="dot" style="--c:${color||"var(--green)"}"></span>${esc(msg)}`;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600);}
@@ -536,6 +566,9 @@ const Parallax=(function(){
     $("#proj").textContent=D.project.title||"";
     const n=D.leads.filter(isLead);
     const cnt={tasks:openTasks(),inbox:D.inbox.length};
+    const sw=$("#switch"),S0=PARALLAX_SERVER;
+    sw.innerHTML=S0&&S0.home&&ED.server?`<a href="/">← All projects</a>${(S0.projects||[]).length>1?`<select id="psel" aria-label="Switch project">${S0.projects.map(p=>`<option value="${esc(p.slug)}" ${p.slug===S0.slug?"selected":""}>${esc(String(p.title).replace(/\$/g,""))}</option>`).join("")}</select>`:""}`:"";
+    const psel=$("#psel");if(psel)psel.onchange=()=>{location.href="/p/"+encodeURIComponent(psel.value)+"/";};
     $("#nav").innerHTML=viewList().map(v=>`<button data-v="${v.id}" ${v.id===state.view?'aria-current="page"':""}>${ic(v.icon||v.id)}<span>${esc(v.title)}</span>${cnt[v.id]?`<span class="ct">${cnt[v.id]}</span>`:""}</button>`).join("");
     document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;chrome();renderView();updateHash();$("#main").scrollTop=0;});
     $("#chips").innerHTML=Object.entries(D.statuses).map(([k,v])=>`<button data-s="${esc(k)}" aria-pressed="${state.statuses.has(k)}"><span class="dot${v.ring?" ring":""}" style="--c:${v.color};background:${v.color}"></span>${esc(v.label)}<span class="ct">${n.filter(p=>p.status===k).length}</span></button>`).join("");
@@ -640,17 +673,18 @@ const Parallax=(function(){
       <div class="pills">${isLead(p)?pill(p):`<span class="pill plain">Category</span>`}
         ${p.pinned?`<span class="pill">${ic("pin",12)}Pinned</span>`:""}
         ${p.assignee?`<span class="pill plain">${esc(p.assignee)}</span>`:""}
+        ${(p.aliases||[]).length?`<span class="pill plain" title="This project's own labels for this question">${p.aliases.map(esc).join(" · ")}</span>`:""}
         ${p.updated?`<span class="pill plain">Updated ${esc(p.updated)}</span>`:""}</div>
       ${p.next?`<div class="next"><div class="k">Next step</div>${txt(p.next)}</div>`:""}
       ${blk("summary","Summary")}
-      ${blk("established","Established",a=>`<ul class="est">${a.map(x=>`<li>${txt(x)}</li>`).join("")}</ul>`)}
+      ${blk("established","Established",a=>`<ul class="est">${a.map(x=>`<li>${est(x)}</li>`).join("")}</ul>`)}
       ${blk("obstacle","Obstacle")}${blk("stop","Stopping criterion")}`;
     if(isLead(p)&&((p.todo||[]).length||ED.active))h+=`<div class="blk" id="sectodo"><div class="k">Tasks</div>${taskList(p)}</div>`;
     h+=blk("docs","Documents",v=>`<div class="docs">${v.map(d=>Reader.link(d)).join("")}</div>`);
     detailSections.forEach(f=>{try{const x=f(p,ctx);if(x)h+=`<div class="blk">${x}</div>`;}catch(e){console.error(e);}});
     if(kids.length)h+=`<div class="blk kids"><div class="k">Sub-leads</div>${kids.map(k=>`<button data-id="${esc(k.id)}">${isLead(k)?dot(k):ic("tree",14)}${txt(k.title)}</button>`).join("")}</div>`;
     h+=blk("tags","Tags",v=>v.map(x=>`<span class="pill plain">${esc(x)}</span>`).join(" · "),"quiet")+extra+sc;
-    if(jr.length)h+=`<div class="blk jl quiet"><div class="k">Journal</div>${jr.map(e=>`<div class="e"><div class="d">${esc(e.date)}${e.author?" · "+esc(e.author):""}</div>${e.type?`<span class="tag">${esc(e.type)}</span>`:""}${txt(e.text)}</div>`).join("")}</div>`;
+    if(jr.length)h+=`<div class="blk jl quiet"><div class="k">Journal</div>${jr.map(e=>`<div class="e"><div class="d">${esc(e.date)}${e.author?" · "+esc(e.author):""}</div>${e.type?`<span class="tag">${esc(e.type)}</span>`:""}${txt(e.text)}${Reader.src(e.source)}</div>`).join("")}</div>`;
     if(ED.active)h+=`<div class="foot" style="justify-content:flex-start;margin-top:22px">${isLead(p)?`<button class="btn sm" id="bpin">${ic("pin",13)}${p.pinned?"Unpin":"Pin"}</button>`:""}<button class="btn sm" id="bsub">${ic("plus",13)}Sub-lead</button></div>`;
     h+=`<div class="idfoot">Identifier: <code>${esc(p.id)}</code></div></div>`;
     el.innerHTML=h;
@@ -726,9 +760,9 @@ const Parallax=(function(){
       r.onerror=()=>res(null);}catch(e){res(null);}});}
 
     /* --- file access: Parallax server, or a folder picked in Chromium --- */
-    const api=(path,opt)=>fetch(path,Object.assign({cache:"no-store"},opt||{},{headers:Object.assign({"X-Parallax-Token":SRV&&SRV.token,"Content-Type":"application/json"},(opt&&opt.headers)||{})}));
+    const api=(path,opt)=>fetch(((SRV&&SRV.base)||"")+path,Object.assign({cache:"no-store"},opt||{},{headers:Object.assign({"X-Parallax-Token":SRV&&SRV.token,"Content-Type":"application/json"},(opt&&opt.headers)||{})}));
     async function read(name){
-      if(SRV){const r=await api("/api/file?name="+encodeURIComponent(name));if(r.status===404)return null;const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
+      if(SRV){const r=await api("/api/file?name="+encodeURIComponent(name));if(r.status===404)return null;const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j.missing?null:j;}
       try{const fh=await S.dir.getFileHandle(name);const f=await fh.getFile();return {text:await f.text(),mtime:f.lastModified};}
       catch(e){if(e&&e.name==="NotFoundError")return null;throw e;}}
     async function write(name,text){
@@ -779,7 +813,8 @@ const Parallax=(function(){
         .sort((x,y)=>String(y.date||"").localeCompare(String(x.date||"")));
       const n=new Date(),g=today()+" "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
       return {version:D.version,generated:g,project:pr,statuses:D.statuses,scales:D.scales,leads,journal,
-        inbox:parseInbox(inboxText).map(({date,text})=>({date,text})),warnings:warn,_fields:D._fields,registry:D.registry,lang:S.lang,texts:D.texts,schema:D.schema};}
+        inbox:parseInbox(inboxText).map(({date,text})=>({date,text})),evidence:D.evidence,
+        warnings:warn,_fields:D._fields,registry:D.registry,lang:S.lang,texts:D.texts,schema:D.schema};}
 
     function message(t,opts){S.msg=t?Object.assign({text:t},opts||{}):null;banner();}
 
@@ -803,8 +838,20 @@ const Parallax=(function(){
           S.dir=h;idb("put",h);}
         await load();S.active=true;
         chrome();renderDetail();renderView();
+        if(SRV&&!pollT){pollT=setInterval(poll,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll();});}
       }catch(e){if(e&&e.name==="AbortError")return;S.dir=null;message("Cannot open the folder: "+(e&&e.message||e));}
     }
+    /* the files are watched: what an agent (or an editor) writes shows up without a reload */
+    let pollT=null;
+    const typing=()=>{const a=document.activeElement;return !!a&&/^(input|textarea)$/i.test(a.tagName)&&a.type!=="checkbox"&&a.type!=="search"&&String(a.value||"").trim()!=="";};
+    async function poll(){
+      if(!SRV||!S.active||S.busy||document.hidden)return;
+      try{const r=await api("/api/version");if(!r.ok)return;const j=await r.json();
+        const chg=Object.keys(j.files||{}).some(n=>(n in S.mtimes)&&j.files[n]!==S.mtimes[n]);
+        if(!chg||S.busy||$("#sheet").classList.contains("on"))return;
+        if(S.editing||S.creating||typing()){if(!(S.msg&&S.msg.conflict))message("The project's files changed on disk (an agent or an editor). Reload to see the changes; what you are typing is not saved yet.",{conflict:true});return;}
+        await load();if(S.msg&&S.msg.conflict)message("");toast("Updated from disk");
+      }catch(e){}}
     function close(){S.active=false;S.editing=null;S.creating=null;message("");chrome();renderDetail();renderView();}
 
     const HEADER={en:"# Research leads — edited by hand, by agents, or from Parallax.\n",
@@ -905,7 +952,8 @@ const Parallax=(function(){
         ${r("Established",`<textarea id="f-established" rows="3" placeholder="one per line — only what is established">${esc((p.established||[]).join("\n"))}</textarea>`,1)}
         ${r("Obstacle",`<textarea id="f-obstacle" rows="2">${esc(p.obstacle||"")}</textarea>`,1)}
         ${r("Documents",`<textarea id="f-docs" rows="2" placeholder="one path per line">${esc((p.docs||[]).join("\n"))}</textarea>`,1)}
-        ${r("Tags",`<input type="text" id="f-tags" value="${esc((p.tags||[]).join(", "))}" placeholder="comma-separated">`)}</div>`;
+        ${r("Tags",`<input type="text" id="f-tags" value="${esc((p.tags||[]).join(", "))}" placeholder="comma-separated">`)}
+        ${r("Own labels",`<input type="text" id="f-aliases" value="${esc((p.aliases||[]).join(", "))}" placeholder="the project's own names: Q8, WP11…">`)}</div>`;
       return h;}
     function bindSeg(el){el.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{s.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));}));}
     function readFields(el,theme){const v=s=>{const x=el.querySelector(s);return x?x.value.trim():"";};
@@ -916,7 +964,7 @@ const Parallax=(function(){
       return Object.assign(r,{status:v("#f-status"),importance:sg("#f-importance")?parseInt(sg("#f-importance"),10):null,chance:sg("#f-chance")?parseInt(sg("#f-chance"),10):null,effort:sg("#f-effort")||null,
         validated:el.querySelector("#f-validated").checked?null:false,pinned:el.querySelector("#f-pinned").checked?true:null,assignee:v("#f-assignee")||null,
         summary:v("#f-summary"),why:v("#f-why"),established:lines("#f-established"),obstacle:v("#f-obstacle"),next:v("#f-next"),stop:v("#f-stop"),
-        docs:lines("#f-docs"),tags:v("#f-tags").split(",").map(x=>x.trim()).filter(Boolean)});}
+        docs:lines("#f-docs"),tags:v("#f-tags").split(",").map(x=>x.trim()).filter(Boolean),aliases:v("#f-aliases").split(",").map(x=>x.trim()).filter(Boolean)});}
     function leadForm(p){const theme=p.type==="theme";
       return `<h2>Edit</h2>${commonFields(p,theme)}
         <div class="grp"><div class="r"><label class="k">Comment</label><div><input type="text" id="f-com" placeholder="optional — added to the journal"></div></div></div>
@@ -948,7 +996,7 @@ const Parallax=(function(){
       el.querySelector("#nsave").onclick=()=>{const theme=S.creating.type==="theme";const c=readFields(el,theme);
         if(!c.title){message("A title is required.");return;}
         const fields=Object.assign({},c);if(theme)fields.type="theme";
-        ["established","docs","tags"].forEach(k=>{if(Array.isArray(fields[k])&&!fields[k].length)delete fields[k];});
+        ["established","docs","tags","aliases"].forEach(k=>{if(Array.isArray(fields[k])&&!fields[k].length)delete fields[k];});
         if(fields.validated===null)delete fields.validated;if(fields.pinned===null)delete fields.pinned;
         op.addLead(fields,S.creating._idea);};}
 
@@ -985,10 +1033,15 @@ const Parallax=(function(){
         render(el){
       const n=D.leads.filter(isLead);
       const pinned=n.filter(p=>p.pinned&&p.status!=="stopped").sort(order);
-      /* pinned leads, then active leads: rated ones by priority, the others by most recent update */
-      const best=n.filter(p=>!p.pinned&&st(p.status).active).sort(order).slice(0,Math.max(0,(D.project.top||3)-pinned.length));
+      /* pinned leads, then active leads: by priority when rated, then work under way before ideas, then most recent update */
+      const best=n.filter(p=>!p.pinned&&st(p.status).active).sort((a,b)=>prio(b)-prio(a)||(b.status==="ongoing")-(a.status==="ongoing")||order(a,b)).slice(0,Math.max(0,(D.project.top||3)-pinned.length));
       const now=pinned.concat(best).filter(matches);
-      let h=`<h2 class="sec">Do now</h2>`;
+      const P=D.project;let h="";
+      if(P.question||P.frontier||P.stage)h+=`<div class="hdr">${P.stage?`<div><span class="stage ${esc(P.stage)}">${esc(STAGE[P.stage]||P.stage)}</span></div>`:""}${P.question?`<div class="q">${txt(P.question)}</div>`:""}${P.frontier?`<div class="fr"><b>Where it stands.</b> ${txt(P.frontier)}</div>`:""}</div>`;
+      /* what only the human can unblock: the open tasks assigned to the owner */
+      const mine=[];n.forEach(p=>(p.todo||[]).forEach(t=>{if(!t.done&&P.owner&&String(t.who||"")===String(P.owner))mine.push({lead:p.id,t:t.text});}));
+      if(mine.length)h+=`<h2 class="sec">Waiting for you <small>${mine.length}</small></h2><div class="card feed" style="margin-bottom:8px">${mine.slice(0,6).map(m=>`<div class="wy"><span class="w">To do</span><span class="x">${txt(m.t)}${byId[m.lead]?`<button class="chipl" data-id="${esc(m.lead)}">${txt(byId[m.lead].short||byId[m.lead].title)}</button>`:""}</span></div>`).join("")}${mine.length>6?`<div class="wy"><span class="w"></span><span class="x muted"><a href="#tasks" data-go="tasks">${mine.length-6} more in Tasks</a></span></div>`:""}</div>`;
+      h+=`<h2 class="sec">Do now</h2>`;
       h+=now.length?`<div class="cards">${now.map(p=>{const td=(p.todo||[]).filter(t=>!t.done).length;
         return `<button class="pcard" data-id="${esc(p.id)}" style="--c:${st(p.status).color}">
           <div class="t">${txt(p.title)}</div><div class="nx"><div><b>Next:</b> ${txt(p.next||"to be defined")}</div><div class="ft">${p.pinned?`<span>Pinned</span>`:""}${td?`<span>${plural(td,"open task")}</span>`:""}<span class="st">${esc(st(p.status).label)}</span></div></div></button>`;}).join("")}</div>`:`<p class="empty">No active lead.</p>`;
@@ -1082,11 +1135,14 @@ const Parallax=(function(){
   }};
 
   let journalOnlySel=false;
-  const vJournal={id:"journal",title:"Journal",subtitle:()=>"What was established or decided, newest first",render(el){
-    const jr=D.journal.filter(e=>!journalOnlySel||!state.sel||e.lead===state.sel).filter(e=>!state.q||String(e.text).toLowerCase().includes(state.q.toLowerCase()));
-    el.innerHTML=`<div class="foot" style="justify-content:flex-start;margin:0 0 10px;align-items:center">${state.sel&&byId[state.sel]?`<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--label2)"><span class="tg"><input type="checkbox" id="fj" ${journalOnlySel?"checked":""}><span></span></span>Only "${txt(byId[state.sel].short||byId[state.sel].title)}"</label>`:""}</div>
+  let journalType="";
+  const vJournal={id:"journal",title:"Journal",subtitle:()=>"What was tried, established or decided, newest first",render(el){
+    const types=[...new Set(D.journal.map(e=>e.type).filter(Boolean))];if(journalType&&!types.includes(journalType))journalType="";
+    const jr=D.journal.filter(e=>!journalOnlySel||!state.sel||e.lead===state.sel).filter(e=>!journalType||e.type===journalType).filter(e=>!state.q||String(e.text).toLowerCase().includes(state.q.toLowerCase()));
+    el.innerHTML=`<div class="foot" style="justify-content:flex-start;margin:0 0 10px;align-items:center">${state.sel&&byId[state.sel]?`<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--label2)"><span class="tg"><input type="checkbox" id="fj" ${journalOnlySel?"checked":""}><span></span></span>Only "${txt(byId[state.sel].short||byId[state.sel].title)}"</label>`:""}${types.length>1?`<span style="flex:1"></span><div class="seg" id="jtype" role="group" aria-label="Kind of entry">${[["","All"]].concat(types.map(t=>[t,t[0].toUpperCase()+t.slice(1)+"s"])).map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${journalType===v}">${esc(l)}</button>`).join("")}</div>`:""}</div>
       ${ED.active?`<div class="card capture">${ic("plus",18)}<input id="jnew" placeholder="Add a note to the journal${state.sel&&byId[state.sel]?" (linked to the selected lead)":""}"></div><div style="height:14px"></div>`:""}
-      ${jr.length?`<div class="card feed">${jr.map(e=>`<div class="e"><div class="d">${esc(e.date)}</div><div>${e.type?`<span class="tag">${esc(e.type)}</span>`:""}${txt(e.text)}${e.lead&&byId[e.lead]?`<button class="chipl" data-id="${esc(e.lead)}">${txt(byId[e.lead].short||byId[e.lead].title)}</button>`:""}${e.author?` <span class="who">— ${esc(e.author)}</span>`:""}</div></div>`).join("")}</div>`:`<p class="empty">No entry.</p>`}`;
+      ${jr.length?`<div class="card feed">${jr.map(e=>`<div class="e"><div class="d">${esc(e.date)}</div><div>${e.type?`<span class="tag">${esc(e.type)}</span>`:""}${txt(e.text)}${e.lead&&byId[e.lead]?`<button class="chipl" data-id="${esc(e.lead)}">${txt(byId[e.lead].short||byId[e.lead].title)}</button>`:""}${e.author?` <span class="who">— ${esc(e.author)}</span>`:""}${Reader.src(e.source)}</div></div>`).join("")}</div>`:`<p class="empty">No entry.</p>`}`;
+    el.querySelectorAll("#jtype button").forEach(b=>b.onclick=()=>{journalType=b.dataset.v;renderView();});
     const f=el.querySelector("#fj");if(f)f.onchange=e=>{journalOnlySel=e.target.checked;renderView();};
     el.querySelectorAll(".chipl[data-id]").forEach(b=>b.onclick=()=>select(b.dataset.id));
     const j=el.querySelector("#jnew");if(j)j.onkeydown=e=>{if(e.key==="Enter"&&j.value.trim())ED.op.note(state.sel&&byId[state.sel]?state.sel:null,j.value.trim());};
@@ -1172,7 +1228,9 @@ const Parallax=(function(){
       else art.scrollTop=0;}
     document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("a[data-md]");
       if(!x||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;e.preventDefault();open(x.dataset.md,!!x.closest("#reader"));});
-    return {link,open,close:shut,isOpen:()=>isOpen,split,norm};
+    function src(d){if(!d)return "";const [p,a]=split(String(d)),md=isMd(p);
+      return `<a class="src" href="${esc(external(p)?p:fileHref(p))}" target="_blank" rel="noopener"${md?` data-md="${esc(d)}"`:""} title="${esc(d)}">source</a>`;}
+    return {link,src,open,close:shut,isOpen:()=>isOpen,split,norm};
   })();
 
   [vOverview,vMatrix,vTree,vTasks,vInbox,vJournal,vList].forEach(v=>views.push(v));

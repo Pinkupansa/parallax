@@ -29,6 +29,7 @@ python3 <module>/parallax.py serve           # open Parallax (browser, editable;
 python3 <module>/parallax.py build           # write the parallax.html snapshot
 python3 <module>/parallax.py check           # validate without writing
 python3 <module>/parallax.py check --git     # + refuse leads or journal entries deleted since HEAD
+python3 <module>/parallax.py add <folder>    # add a project to the human's list; `serve --all` shows every project
 ```
 
 Rebuild `parallax.html` **after every change** to the registry or the inbox, not only when closing a session.
@@ -46,6 +47,10 @@ project:
   inbox: INBOX.md               # default
   output: parallax.html         # default
   owner: A.B.                   # the human in charge; author of journal entries created from Parallax
+  question: …                   # the one question the whole project tries to answer
+  stage: active                 # active | paused | finished (finished = no agent work left; the human may still have to read)
+  frontier: …                   # one sentence: where the project stands and what would move it
+  evidence: true                # every 'established' item must carry an evidence label (see below)
   top: 3                        # number of "Do now" cards
   views: [matrix, tree, journal, list]   # tab order; extension ids allowed
   extensions: [views/my_view.js]         # paths relative to the registry
@@ -66,7 +71,8 @@ leads:
     validated: false            # false until the human has validated the ratings
     why: …                      # one-sentence justification of the ratings
     summary: …
-    established: [ … ]
+    aliases: [Q8, P2b]          # the project's own labels for this question (ledger ids, work packages…)
+    established: [ … ]          # facts, each starting with its evidence label: "[proof, AI-checked] …"
     obstacle: …
     next: …                     # next concrete action (required while active)
     stop: …                     # stopping criterion (required for idea/ongoing)
@@ -79,14 +85,29 @@ leads:
       - {text: …, done: false, who: A.B.}   # who: optional (agent or human) — badge and filter in "Tasks"
     # any other field is kept, shown on the card, and readable by extensions
 journal:
-  - {date: 2026-11-23, type: result, lead: d1-karlin, author: claude, text: …}
-    # type: result | decision | stop | deletion | idea | note
+  - {date: 2026-11-23, type: result, lead: d1-karlin, author: claude, text: …, source: "notes/x.md#Section"}
+    # type: result | decision | stop | attempt | deletion | idea | note
+    # "attempt": something that was tried, with its outcome ("tried X; failed because Y") — written as you work
+    # source: optional, the document (and section) the entry comes from
     # "deletion": a real deletion of a lead by the human (duplicate, mistake); the --git guardrail requires it
 ```
 
 **French registries.** Registries written with the French schema of Parallax 2 (`projet`, `pistes`, `statut: en-cours`, `prochaine`, `arret`, `texte`…) are read transparently and written back in French. Use the language the file already uses.
 
 **Displayed priority** = importance × chance (1 to 9). Ties are broken by the smallest effort, then by the most recent update. The "Do now" cards show pinned leads, then active leads (`idea`, `ongoing`): rated leads by priority, then unrated ones by most recent update. Unrated leads are fine.
+
+**Evidence labels.** An `established` item says what kind of support it has, as a prefix. Never let a weaker kind pass for a stronger one.
+
+| Label | Meaning |
+|---|---|
+| `[proof]` | a written proof that a human has checked |
+| `[proof, AI-checked]` | a written proof, checked only by AI agents (a referee agent, an audit); not human-verified |
+| `[proof, unchecked]` | a written proof that nobody, human or agent, has checked yet |
+| `[computer check]` | every case in a stated finite range was enumerated by a program (say the range) |
+| `[numerical]` | numerical or sampled evidence, not exhaustive |
+| `[literature]` | stated in a reference that was actually opened and checked (name it) |
+
+With `project.evidence: true`, `check` warns about any item without a label.
 
 ## Rules
 
@@ -133,10 +154,25 @@ Present all proposals at once, as a table. Apply what the human validates, remov
 
 ### close
 1. Update the open lead's card: `established`, `obstacle`, `next`, `status`, `updated`, and its `todo` (tick yours, add the next ones with `who`).
-2. Add 1 to 3 journal entries about what was established or decided, not what was discussed.
+2. Add 1 to 3 journal entries about what was established or decided, not what was discussed (the `attempt` entries written along the way stay).
 3. If the results change the chances of other leads, propose new ratings with `validated: false`.
 4. Run `parallax.py check --git`, rebuild `parallax.html` and, in a git repository, commit: `git commit -am "close: <id> — <summary>"`.
 5. End with two lines: what changed and the next action; what the human can do before the next session.
+
+### import (mapping an existing project into Parallax)
+For a project that already has notes, logs or a ledger but no registry. The goal is a map that reads the same way in every project, whatever its original organization.
+
+1. **Read first, write last.** Read the project's own organization files (instructions, ledger, roadmap, logs, minutes, hand-off notes) in date order. When two files disagree, the most recent dated statement wins; note the conflict in the lead's `summary`.
+2. **Project header.** `title`, `description`, `owner`, `question` (the one global question), `stage`, `frontier`, `evidence: true`.
+3. **Themes are directions; leads are research questions.** A lead is a question one can answer or abandon ("Is the rate $2/3$ reachable on rings?"). A work package, a sprint, an agent or a single claim is not a lead. Group leads under 3 to 7 themes. Put the project's own labels in `aliases`.
+4. **Status.** `done`: the question is settled. `ongoing`: work was under way when the project was last touched. `idea`: proposed or parked, never started. `stopped`: refuted, abandoned or blocked; start `obstacle` with which one, then the reason. A refuted hypothesis is a `stopped` lead, not an omission.
+5. **Established = final forms only, with evidence labels.** Use the latest statement of each result, not superseded versions. One fact per item, short, with the label that matches what the sources say. If the sources say a proof was refereed by an agent only, the label is `[proof, AI-checked]`.
+6. **Active leads get `next` and `stop`** taken from the sources. If the sources give none, write the smallest concrete action and say in `summary` that it is the importer's suggestion.
+7. **What waits for the human** (decisions to take, documents to read) becomes `todo` items with `who` set to `project.owner`, on the lead concerned. Agent-side open tasks get the agent's role as `who`.
+8. **`docs`** point to the documents where the lead is argued, with the most precise anchor.
+9. **The journal is rebuilt only from dated sources.** One entry per result, decision, stop or failed attempt that carries a date in the files; `author` as the files say (an agent role, a model, the human's initials); `source` set to the file and section. Never invent a date; undated material stays out of the journal and goes into `summary` or `established`.
+10. **Add, never rewrite.** The import creates `leads.yaml` and `INBOX.md` and touches no existing file.
+11. Run `check` until there is no error and no warning, then tell the human what could not be mapped faithfully.
 
 ### review (from time to time)
 - List `ongoing` leads not updated for more than 3 weeks.

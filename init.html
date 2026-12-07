@@ -42,6 +42,7 @@ textarea{resize:vertical;min-height:40px}
 <body>
 <main>
   <div class="brand"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="l" d="M5 18.5L12 6.5L19 18.5"/><circle cx="5" cy="18.5" r="2.3"/><circle cx="19" cy="18.5" r="2.3"/><circle cx="12" cy="6.5" r="2.6"/></svg></span><b>Parallax</b></div>
+  <p id="back" hidden style="margin:0 0 14px;font-size:13px"><a href="/" style="color:var(--label2)">← All projects</a></p>
   <h1>New project</h1>
   <p class="sub" id="where"></p>
   <form id="f">
@@ -67,6 +68,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
 $("#where").innerHTML=`No <code>${esc(C.registry)}</code> in <code>${esc(C.folder)}</code> yet. Parallax will create it, with an <code>INBOX.md</code> for raw ideas.`;
 $("#regname").textContent=C.registry;
+if(C.home)$("#back").hidden=false;
 const initials=n=>{const w=String(n||"").trim().split(/\s+/).filter(Boolean);return w.length>1?w.map(x=>x[0].toUpperCase()+".").join(""):(w[0]||"");};
 $("#owner").value=initials(C.owner);
 $("#agents-h").innerHTML=C.inside?"Adds a Parallax section to <code>AGENTS.md</code> (read by most agents) and makes <code>CLAUDE.md</code> import it."
@@ -80,7 +82,7 @@ $("#f").onsubmit=async e=>{e.preventDefault();const m=$("#msg");m.className="msg
     agents:$("#agents").checked,hook:$("#hook").checked,launcher:$("#launcher").checked};
   if(!body.title.trim()){m.className="msg err";m.textContent="A title is required.";return;}
   $("#go").disabled=true;
-  try{const r=await fetch("/api/init",{method:"POST",headers:{"Content-Type":"application/json","X-Parallax-Token":C.token},body:JSON.stringify(body)});
+  try{const r=await fetch("api/init",{method:"POST",headers:{"Content-Type":"application/json","X-Parallax-Token":C.token},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||("error "+r.status));
     m.textContent="Created: "+j.done.join("; ")+".";setTimeout(()=>location.reload(),900);}
